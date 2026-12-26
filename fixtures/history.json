@@ -1,0 +1,17 @@
+[
+  {
+    "exchange": "binance", "symbol": "BTC/USDT", "intervalHours": 8, "currentRate": "0.0002",
+    "rates": [
+      { "time": "2026-01-01T00:00:00Z", "rate": "0.0001" },
+      { "time": "2026-01-01T08:00:00Z", "rate": "-0.00005" },
+      { "time": "2026-01-01T16:00:00Z", "rate": "0.0001" }
+    ]
+  },
+  {
+    "exchange": "bybit", "symbol": "ETH/USDT", "intervalHours": 8,
+    "rates": [
+      { "time": "2026-01-01T08:00:00Z", "rate": "0.0001" },
+      { "time": "2026-01-01T16:00:00Z", "rate": "-0.00002" }
+    ]
+  }
+]

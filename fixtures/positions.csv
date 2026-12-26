@@ -1,0 +1,3 @@
+exchange,symbol,side,notional,size,entryPrice,entryTime,exitTime
+binance,BTC/USDT,long,1000,,,2026-01-01T00:00:00Z,2026-01-02T00:00:00Z
+bybit,ETH/USDT,short,,2,1500,2026-01-01T08:00:00Z,2026-01-02T00:00:00Z
