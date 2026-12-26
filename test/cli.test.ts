@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 const run = (...args: string[]) =>
-  spawnSync(process.execPath, ['dist/cli.js', ...args], { encoding: 'utf8' });
+  spawnSync(process.execPath, ['.test-build/src/cli.js', ...args], { encoding: 'utf8' });
 const fixture = [
   'estimate',
   '--positions',
@@ -59,7 +59,7 @@ test('invalid input exits nonzero with clean stdout', () => {
 });
 
 test('live tests refuse to issue requests without explicit opt-in', () => {
-  const result = spawnSync(process.execPath, ['--import', 'tsx', 'test/live.ts'], {
+  const result = spawnSync(process.execPath, ['.test-build/test/live.js'], {
     encoding: 'utf8',
     env: { ...process.env, RUN_LIVE_TESTS: '' },
   });
