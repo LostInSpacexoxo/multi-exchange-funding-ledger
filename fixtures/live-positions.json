@@ -1,0 +1,12 @@
+[
+  {"exchange":"gateio","symbol":"BTC/USDT","side":"long","size":"0.01"},
+  {"exchange":"kucoin","symbol":"BTC/USDT","side":"short","size":"0.01"},
+  {"exchange":"coinbase","symbol":"BTC/USDC","side":"long","size":"0.01"},
+  {"exchange":"hyperliquid","symbol":"BTC/USDC","side":"short","size":"0.01"},
+  {"exchange":"kraken","symbol":"BTC/USD","side":"long","size":"0.01"},
+  {"exchange":"htx","symbol":"BTC/USDT","side":"short","size":"0.01"},
+  {"exchange":"binance","symbol":"BTC/USDT","side":"long","size":"0.01"},
+  {"exchange":"bybit","symbol":"BTC/USDT","side":"short","size":"0.01"},
+  {"exchange":"okx","symbol":"BTC/USDT","side":"long","size":"0.01"},
+  {"exchange":"bitget","symbol":"BTC/USDT","side":"short","size":"0.01"}
+]

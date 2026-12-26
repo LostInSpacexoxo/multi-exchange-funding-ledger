@@ -13,3 +13,8 @@ Ship a Node 20+ ESM library and CLI estimating funding from local positions and 
 - Exercise parsing, time bounds, direction, missing data, rolling and grouped totals, table/CSV/JSON and offline CLI.
 - Intercept actual SDK requests for all ten venues and compare attribution against SDK defaults. Check the live guard offline. Leave real public calls to explicit opt-in runs outside this task.
 - Run lint, strict typecheck, build, offline tests and package inspection with clean CLI and import smoke tests.
+
+## Venue and interface details
+- Use linear perpetuals and canonicalize BTC/USDT-style aliases to the venue quote. Coinbase Global Derivatives uses hourly history. Kraken relative rates accrue over the overlapping fraction of each hour.
+- Keep observed timestamps for payments, using the published interval or a documented fallback to detect missing slots. A missing entry defaults to the requested start or the final 24 hours.
+- Add an explicit offline `--history` input and typed CSV rows for payments, gaps and totals.
