@@ -18,3 +18,4 @@ Ship a Node 20+ ESM library and CLI estimating funding from local positions and 
 - Use linear perpetuals and canonicalize BTC/USDT-style aliases to the venue quote. Coinbase Global Derivatives uses hourly history. Kraken relative rates accrue over the overlapping fraction of each hour.
 - Keep observed timestamps for payments, using the published interval or a documented fallback to detect missing slots. A missing entry defaults to the requested start or the final 24 hours.
 - Add an explicit offline `--history` input and typed CSV rows for payments, gaps and totals.
+- When a live venue omits interval metadata, allow repeated shorter spacings to reduce the default interval for gap checks. Do not extrapolate payments. Test HTX pagination with missing interval metadata, contiguous date chunks, input types and request failures.

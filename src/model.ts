@@ -106,7 +106,7 @@ function position(value: unknown): Position {
   for (const key of Object.keys(row)) {
     if (!fields.includes(key)) throw new Error(`Unknown position field ${key}`);
   }
-  const side = String(row.side).trim().toLowerCase();
+  const side = typeof row.side === 'string' ? row.side.trim().toLowerCase() : undefined;
   if (side !== 'long' && side !== 'short') throw new Error('Expected long or short');
   const result: Position = { ...readMarket(row), side };
   for (const key of ['notional', 'size', 'entryPrice', 'markPrice'] as const) {

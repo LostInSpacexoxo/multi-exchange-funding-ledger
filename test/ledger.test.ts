@@ -118,3 +118,28 @@ test('Kraken prorates partial hours and never nets USD against USDT', () => {
   assert.equal(result.totals.USDT?.net, '-0.15');
   assert.equal(result.gaps.length, 0);
 });
+
+test('reject structured side values, invalid intervals and invalid ISO dates', () => {
+  assert.throws(() => parsePositions(JSON.stringify([{ ...first, side: ['long'] }])));
+  assert.throws(() => parseHistory(JSON.stringify([{ ...market, intervalHours: 0 }])));
+  assert.throws(() => estimate([first], history, { from: '2026-02-29' }));
+});
+
+test('default 24 hour window honors an offset settlement schedule and exit boundary', () => {
+  const position = { ...first, entryTime: undefined, exitTime: '2026-01-02T03:00:00+02:00' };
+  const data = {
+    ...market,
+    rates: [
+      { time: '2026-01-01T01:00:00Z', rate: '0' },
+      { time: '2026-01-01T17:00:00Z', rate: '-0.1' },
+      { time: '2026-01-02T01:00:00Z', rate: '0.3' },
+    ],
+  };
+  const ledger = estimate([position], [data]);
+  assert.deepEqual(
+    ledger.payments.map((p) => p.payment),
+    ['0', '100'],
+  );
+  assert.equal(ledger.gaps[0]?.from, '2026-01-01T09:00:00.000Z');
+  assert.equal(ledger.gaps[0]?.missing, 1);
+});

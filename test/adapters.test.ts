@@ -258,3 +258,60 @@ test('live estimate fetches a shared market once, converts size and honors a 4-h
   assert.equal(ledger.gaps[0]?.from, '2026-01-01T04:00:00.000Z');
   assert.equal(calls.length, 3);
 });
+
+test('HTX paginates to older settlements and recognizes a shorter cycle without next funding time', async () => {
+  const hour = 3600000;
+  const times = Array.from({ length: 51 }, (_, i) => start + (50 - i) * 2 * hour);
+  const scope = nock('https://api.hbdm.com');
+  scope
+    .get('/linear-swap-api/v1/swap_funding_rate')
+    .query({ contract_code })
+    .reply(200, htx({ funding_rate: current, next_funding_time: null }));
+  for (const page of [1, 2]) {
+    const data = times
+      .slice((page - 1) * 50, page * 50)
+      .map((time) => ({ funding_time: String(time), funding_rate: rate }));
+    scope
+      .get('/linear-swap-api/v1/swap_historical_funding_rate')
+      .query({ contract_code, page_index: String(page), page_size: '50' })
+      .reply(200, htx({ data }));
+  }
+  scope
+    .get('/index/market/history/linear_swap_mark_price_kline')
+    .query(true)
+    .reply(200, htx([{ close: price }]));
+  const data = await fetchHistory('htx', 'BTC/USDT', {
+    from,
+    to: new Date(start + 101 * hour).toISOString(),
+    limit: 100,
+  });
+  assert.equal(data.intervalHours, 2);
+  assert.equal(data.rates.length, 51);
+  assert.equal(data.rates[0]?.time, from);
+  scope.done();
+});
+
+test('time chunks are contiguous and never backfill a missing range with the current rate', async () => {
+  const stop = start + 97 * 3600000;
+  const spec = specs.gateio;
+  const calls = intercept({ ...spec, replies: { ...spec.replies, [spec.history]: [] } });
+  const ledger = await estimateLive(
+    [{ exchange: 'gateio', symbol: 'BTC/USDT', side: 'long', notional: '1' }],
+    {
+      from,
+      to: new Date(stop).toISOString(),
+    },
+  );
+  const params = calls
+    .filter((c) => c.route === spec.history)
+    .map((c) => new URLSearchParams(c.url.split('?')[1]));
+  assert.equal(params.length, 2);
+  assert.equal(Number(params[0]?.get('to')) + 1, Number(params[1]?.get('from')));
+  assert.equal(ledger.payments.length, 0);
+  assert.equal(ledger.gaps[0]?.missing, 13);
+});
+
+test('SDK errors fail the run with venue context', async () => {
+  nock('https://api.bybit.com').get('/v5/market/tickers').query(true).reply(503, {});
+  await assert.rejects(fetchHistory('bybit', 'BTC/USDT', { from, to }), /bybit BTC\/USDT/);
+});

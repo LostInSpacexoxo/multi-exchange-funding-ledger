@@ -8,7 +8,7 @@ import { USDMClient as Binance } from 'binance';
 import { RestClientV5 as Bybit } from 'bybit-api';
 import { RestClient as OKX } from 'okx-api';
 import { RestClientV2 as Bitget } from 'bitget-api';
-import { Amount, decimal, HOUR, series } from './model.js';
+import { Amount, decimal, defaultHours, HOUR, series } from './model.js';
 import type { Exchange, Market, FundingSeries, Rate } from './model.js';
 
 const network = { timeout: 15000 };
@@ -24,6 +24,8 @@ type Adapter = (
 }>;
 
 function observation(time: string | number, rate: unknown, price?: unknown): Rate {
+  if (!Number.isSafeInteger(Number(time)) || Number(time) <= 0)
+    throw new Error('Invalid funding timestamp');
   return {
     time: new Date(Number(time)).toISOString(),
     rate: decimal(rate, 'rate'),
@@ -67,6 +69,22 @@ async function backwards(
 function interval(ms: number) {
   const hours = ms / HOUR;
   return Number.isInteger(hours) && hours > 0 && hours <= 24 ? hours : undefined;
+}
+
+// Some contracts omit interval metadata. Require two matching spacings
+// before shortening the default, and never lengthen it across an outage.
+function observedHours(rates: Rate[], fallback: number) {
+  const times = [...new Set(rates.map((r) => Math.round(Date.parse(r.time) / 60000)))].sort(
+    (a, b) => a - b,
+  );
+  const seen = new Set<number>();
+  let hours = fallback;
+  for (let i = 1; i < times.length; i++) {
+    const spacing = (times[i]! - times[i - 1]!) / 60;
+    if (Number.isInteger(spacing) && seen.has(spacing)) hours = Math.min(hours, spacing);
+    seen.add(spacing);
+  }
+  return hours;
 }
 
 const adapters: Record<Exchange, Adapter> = {
@@ -283,12 +301,11 @@ export async function collect(m: Market, range: Range): Promise<FundingSeries> {
     const time = Date.parse(r.time);
     return time + (m.exchange === 'kraken' ? HOUR - 1 : 0) >= range.start && time < range.end;
   });
-  const result = series({
+  return series({
     ...m,
     ...raw,
     rates,
     currentRate: decimal(raw.currentRate, 'current funding rate'),
-    intervalHours: raw.intervalHours ?? 8,
+    intervalHours: raw.intervalHours ?? observedHours(raw.rates, defaultHours(m.exchange)),
   });
-  return result;
 }
